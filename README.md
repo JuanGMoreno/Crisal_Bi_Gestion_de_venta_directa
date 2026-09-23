@@ -1,128 +1,65 @@
-# Crisal | Sistema de Gestion Comercial
+# Crisal | Sistema de gestión comercial
 
-Crisal es una aplicacion web full stack para gestionar productos, clientes, inventario y ventas desde una operacion comercial autenticada. Centraliza procesos clave, mantiene sincronizacion entre ventas e inventario y ofrece trazabilidad para trabajar con datos claros.
+Crisal es una aplicación full-stack para un negocio de venta directa. Centraliza productos, clientes, inventario y ventas, y conecta cada operación comercial con el stock disponible. El proyecto se desarrolló para una cliente real; este repositorio muestra su arquitectura y código, pero no publica datos ni credenciales del negocio.
 
-El proyecto fue construido como una solucion real para cliente, con frontend moderno, API REST, base de datos relacional, autenticacion JWT, carga de imagenes y documentacion de endpoints.
+**[Abrir aplicación](https://crisal-bi-gestion-de-venta-directa.vercel.app)** · El sistema requiere una cuenta autorizada para entrar a sus módulos privados.
 
----
+## Vista previa
 
-## Funcionalidades principales
+![Vista de Crisal](https://raw.githubusercontent.com/JuanGMoreno/Mi-Portafolio-/main/public/images/projects/Crisal/foto1-crisal.webp)
 
-- Autenticacion de usuarios con JWT.
-- Proteccion de rutas privadas en backend.
-- Gestion de productos por negocio autenticado.
-- Categorias opcionales y personalizables para cualquier tipo de producto.
-- Carga de imagenes de productos con Cloudinary.
-- Gestion de clientes.
-- Registro y consulta de entradas de inventario.
-- Visualizacion de stock disponible por producto.
-- Registro de ventas con multiples productos.
-- Validacion de stock antes de cerrar una venta.
-- Descuento automatico de inventario al cerrar ventas.
-- Restablecimiento de stock al anular ventas.
-- Tablas dinamicas, formularios validados y estados de carga/error.
-- Documentacion de API con OpenAPI/Swagger.
+La captura se conserva en el [repositorio de mi portafolio](https://github.com/JuanGMoreno/Mi-Portafolio-).
 
----
+## Qué resuelve
 
-## Stack tecnologico
+- **Ventas e inventario conectados:** valida existencias antes de registrar ventas con varios productos, descuenta stock y lo restituye al anular una venta.
+- **Trazabilidad:** registra entradas de inventario y mantiene disponible el historial de movimientos por producto y lote.
+- **Operación diaria:** administra productos, categorías, clientes y ventas desde una interfaz autenticada.
+- **Datos separados:** la API asocia las operaciones al negocio autenticado y protege las rutas privadas.
+- **Imágenes de producto:** admite carga de archivos mediante Cloudinary.
 
-### Frontend
+## Tecnologías
 
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
-- TanStack React Query
-- TanStack Table
-- React Hook Form
-- Zod
-- Zustand
-- Axios
-- Radix UI
-- Sonner
-- Jest
-- Playwright
+| Capa | Herramientas principales |
+| --- | --- |
+| Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4, TanStack Query y Table, React Hook Form, Zod y Zustand |
+| Backend | Node.js, Express 5, Sequelize, JWT, Multer y Cloudinary |
+| Datos | PostgreSQL |
+| Calidad | Jest, Supertest, Playwright y documentación OpenAPI/Swagger |
 
-### Backend
+## Arquitectura
 
-- Node.js
-- Express
-- Sequelize
-- PostgreSQL
-- JWT
-- Cookie Parser
-- CORS
-- Multer
-- Cloudinary
-- Morgan
-- Dotenv
-
----
-
-## Arquitectura general
-
-```bash
+```text
 App/
 ├── BackEnd/
-│   └── src/
-│       ├── config/
-│       ├── controllers/
-│       ├── docs/
-│       ├── middleware/
-│       ├── models/
-│       ├── repositories/
-│       ├── routes/
-│       ├── services/
-│       └── utils/
-│
+│   ├── src/routes/         Contratos HTTP
+│   ├── src/controllers/    Entrada y salida de cada petición
+│   ├── src/services/       Reglas de negocio
+│   ├── src/repositories/   Acceso a datos
+│   ├── src/models/         Modelo relacional
+│   └── tests/              Pruebas unitarias e integración
 └── FrontEnd/
-    └── <frontend-app>/
-        └── src/
-            ├── app/
-            ├── features/
-            └── shared/
+    └── just-frontend/
+        ├── src/app/        Rutas y layouts de Next.js
+        ├── src/features/   Módulos funcionales
+        ├── src/shared/     Componentes y utilidades comunes
+        └── e2e/           Flujos de Playwright
 ```
 
-El backend esta separado por capas: rutas, controladores, servicios, repositorios y modelos.
-El frontend esta organizado por modulos funcionales usando una estructura basada en `features`.
+El frontend consume la API REST del backend. En el servidor, rutas, controladores, servicios y repositorios separan HTTP, reglas comerciales y persistencia. Los cambios de ventas e inventario se coordinan para mantener consistencia.
 
----
+## Ejecutar en local
 
-## Modulos del sistema
-
-### Productos
-
-Permite crear, listar, actualizar y eliminar productos asociados al negocio autenticado. Las categorias son opcionales y personalizables, sin depender del catalogo de una empresa. Incluye carga de imagenes mediante Cloudinary.
-
-### Inventario
-
-Permite registrar entradas de inventario, consultar historial y visualizar stock disponible por producto.
-
-### Ventas
-
-Permite registrar ventas con multiples productos, calcular totales, validar stock y actualizar automaticamente el inventario segun el estado de la venta.
-
-### Clientes
-
-Permite gestionar clientes y asociarlos opcionalmente a ventas.
-
-### Autenticacion
-
-Incluye registro, inicio de sesion, cierre de sesion y consulta del usuario autenticado.
-
----
-
-## Instalacion y ejecucion local
-
-### 1. Clonar el repositorio
+Necesitas Node.js, npm y una instancia de PostgreSQL. Para probar la carga de imágenes y los avisos por correo también se requieren credenciales de Cloudinary y SMTP. Usa los archivos de ejemplo; nunca subas `.env` ni claves reales.
 
 ```bash
-git clone <url-del-repositorio>
-cd <carpeta-del-repositorio>
+git clone https://github.com/JuanGMoreno/Crisal_Bi_Gestion_de_venta_directa.git
+cd Crisal_Bi_Gestion_de_venta_directa
 ```
 
-### 2. Configurar backend
+### API
+
+Desde la raíz del repositorio:
 
 ```bash
 cd App/BackEnd
@@ -132,131 +69,37 @@ npm run db:migrate
 npm run dev
 ```
 
-Luego ajustar los valores locales de PostgreSQL, JWT y Cloudinary en `.env`.
+Revisa en `.env` los valores locales de PostgreSQL, JWT, Cloudinary y SMTP. La API usa `http://localhost:4001/api`; su documentación se sirve en [http://localhost:4001/api/docs](http://localhost:4001/api/docs). El documento OpenAPI en JSON está en `/api/docs/openapi.json`.
 
-API disponible en:
+### Interfaz
 
-```bash
-http://localhost:4001/api
-```
-
-### 3. Configurar frontend
+En **otra terminal**, desde la raíz del repositorio:
 
 ```bash
-cd App/FrontEnd/<frontend-app>
+cd App/FrontEnd/just-frontend
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Variables principales del frontend:
+Con `NEXT_PUBLIC_API_URL=http://localhost:4001/api`, la interfaz estará en [http://localhost:3000](http://localhost:3000). Configura también `NEXT_PUBLIC_SITE_URL` según el entorno. El backend y PostgreSQL deben estar activos para utilizar los módulos autenticados.
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:4001/api
-NEXT_PUBLIC_SITE_URL=http://localhost:3000
-```
-
-Aplicacion disponible en:
+## Comprobaciones
 
 ```bash
-http://localhost:3000
-```
-
----
-
-## Scripts principales
-
-### Backend
-
-```bash
+# En App/BackEnd
 npm test
-npm run db:migrate
-npm run db:migrate:status
-npm run db:migrate:undo
-npm run dev
-npm start
-```
+npm run test:integration
 
-La estrategia de pruebas unitarias del backend, su cobertura actual y ejemplos para agregar nuevos casos estan documentados en [`App/BackEnd/TESTING.md`](App/BackEnd/TESTING.md).
-
-La preparación operativa, seguridad, copias de respaldo y validaciones necesarias para publicar el MVP están documentadas en [`docs/MVP_RELEASE_CHECKLIST.md`](docs/MVP_RELEASE_CHECKLIST.md).
-
-### Frontend
-
-```bash
-npm run dev
-npm run build
-npm start
+# En App/FrontEnd/just-frontend
 npm run lint
+npm run build
 npm test
 npm run test:e2e
 ```
 
----
+Las pruebas E2E necesitan la configuración descrita en [`App/FrontEnd/just-frontend/.env.e2e.example`](App/FrontEnd/just-frontend/.env.e2e.example). Los detalles de pruebas del backend están en [`App/BackEnd/TESTING.md`](App/BackEnd/TESTING.md).
 
-## Documentacion de API
+## Estado y acceso
 
-Con el backend en ejecucion, la documentacion esta disponible en:
-
-```bash
-http://localhost:4001/api/docs
-```
-
-Documento OpenAPI en JSON:
-
-```bash
-http://localhost:4001/api/docs/openapi.json
-```
-
----
-
-## SEO e identidad
-
-- Marca publica: Crisal.
-- Logo principal: mariposa morfo en `public/CrisalBi_logo_vertical_color.svg`.
-- Hero publico del sistema: `public/crisal-hero.png`.
-- Metadata global, Open Graph, Twitter Cards, manifest, robots y sitemap se gestionan desde `src/app`.
-- Las rutas privadas bajo `/system/` quedan excluidas de indexacion.
-
----
-
-## Aprendizajes y valor tecnico
-
-Este proyecto permitio trabajar habilidades clave de desarrollo full stack:
-
-- Diseno de API REST con Express.
-- Modelado relacional con PostgreSQL y Sequelize.
-- Autenticacion con JWT y cookies.
-- Manejo de datos aislados por usuario y negocio.
-- Integracion con Cloudinary para imagenes.
-- Formularios complejos con React Hook Form y Zod.
-- Estado asincrono con TanStack React Query.
-- Tablas reutilizables con TanStack Table.
-- Sincronizacion entre logica comercial e inventario.
-- Manejo de estados de carga, error y vacio en UI.
-- Documentacion de endpoints con OpenAPI/Swagger.
-
----
-
-## Mejoras futuras
-
-- Agregar Docker Compose para backend, frontend y PostgreSQL.
-- Implementar CI/CD con GitHub Actions.
-- Aumentar cobertura de pruebas.
-- Incorporar permisos operativos solo cuando exista una necesidad multiusuario validada.
-- Mejorar dashboard con metricas comerciales.
-- Incorporar reportes exportables.
-- Mover configuracion del frontend a variables de entorno.
-
----
-
-## Autor
-
-**Juan Guillermo Moreno Galvez**  
-Desarrollador Full Stack
-
----
-
-## Estado del proyecto
-
-Proyecto en desarrollo activo para una cliente real, enfocado en la gestion de productos, clientes, inventario y ventas.
+Es un producto en desarrollo activo para una cliente. La aplicación publicada requiere inicio de sesión; no se ofrecen credenciales públicas porque los datos operativos deben permanecer protegidos. Las capturas y este README permiten evaluar el alcance sin acceso a esa información.
