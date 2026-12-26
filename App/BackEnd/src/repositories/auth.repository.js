@@ -42,6 +42,14 @@ export const UserRepository = {
         return await user.update(data);
     },
 
+    updatePasswordByEmail: async (email, passwordHash) => {
+        const [updatedCount] = await User.update(
+            { contrasena: passwordHash },
+            { where: { correo: email } }
+        );
+        return updatedCount > 0;
+    },
+
     /**
      * Eliminación lógica (soft delete)
      */

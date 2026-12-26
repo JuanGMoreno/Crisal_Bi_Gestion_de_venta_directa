@@ -56,6 +56,37 @@ export const authDocs = {
           401: { description: 'No autenticado' }
         }
       }
+    },
+    '/auth/admin/password': {
+      patch: {
+        tags: ['Auth'],
+        summary: 'Restablecer la contraseña de una cuenta',
+        description: 'La cuenta autenticada debe estar activa y su UUID debe coincidir con WEBMASTER_USER_ID.',
+        security: [{ bearerAuth: [] }, { cookieAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['correo', 'nuevaContraseña'],
+                properties: {
+                  correo: { type: 'string', format: 'email' },
+                  nuevaContraseña: { type: 'string', format: 'password', minLength: 8 }
+                }
+              }
+            }
+          }
+        },
+        responses: {
+          200: { description: 'Contraseña actualizada' },
+          400: { description: 'Correo o contraseña inválidos' },
+          401: { description: 'Sesión ausente o inválida' },
+          403: { description: 'Acceso reservado al webmaster' },
+          404: { description: 'Usuario no encontrado' },
+          429: { description: 'Demasiadas solicitudes' }
+        }
+      }
     }
   }
 };
