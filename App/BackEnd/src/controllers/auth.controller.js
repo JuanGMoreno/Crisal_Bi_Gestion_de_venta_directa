@@ -1,4 +1,4 @@
-import { registerUser, validateUserCredentials } from "../services/auth.service.js";
+import { registerUser, resetUserPassword, validateUserCredentials } from "../services/auth.service.js";
 import { createApiError } from "../utils/api-error.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { signAccessToken } from "../utils/jwt.js";
@@ -105,3 +105,22 @@ export const meController = async (_req, res) => {
         user: _req.user,
     });
 };
+
+export const resetPasswordController = asyncHandler(async (req, res) => {
+    const { correo, nuevaContraseña } = req.body ?? {};
+
+    if (typeof correo !== "string" || !validateEmail(correo)) {
+        throw createApiError("El correo no tiene un formato válido", 400);
+    }
+
+    if (typeof nuevaContraseña !== "string" || nuevaContraseña.length < MIN_PASSWORD_LENGTH) {
+        throw createApiError(`La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres`, 400);
+    }
+
+    await resetUserPassword({
+        email: correo.trim().toLowerCase(),
+        password: nuevaContraseña,
+    });
+
+    return res.json({ message: "Contraseña actualizada" });
+});

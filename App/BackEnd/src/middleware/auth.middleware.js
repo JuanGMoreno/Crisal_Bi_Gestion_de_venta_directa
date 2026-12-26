@@ -1,4 +1,6 @@
+import { UserRepository } from "../repositories/auth.repository.js";
 import { createApiError } from "../utils/api-error.js";
+import { asyncHandler } from "../utils/async-handler.js";
 import { verifyAccessToken } from "../utils/jwt.js";
 
 export function authMiddleware(req, _res, next) {
@@ -35,3 +37,18 @@ export function authMiddleware(req, _res, next) {
     return next(createApiError("Token inválido o expirado", 401));
   }
 }
+
+export const requireWebmaster = asyncHandler(async (req, _res, next) => {
+  const webmasterId = process.env.WEBMASTER_USER_ID?.trim();
+
+  if (!webmasterId || req.user.id !== webmasterId) {
+    throw createApiError("Acceso reservado al webmaster", 403);
+  }
+
+  const webmaster = await UserRepository.findById(webmasterId);
+  if (webmaster?.estado !== "Activo") {
+    throw createApiError("Acceso reservado al webmaster", 403);
+  }
+
+  return next();
+});

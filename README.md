@@ -71,6 +71,22 @@ npm run dev
 
 Revisa en `.env` los valores locales de PostgreSQL, JWT, Cloudinary y SMTP. La API usa `http://localhost:4001/api`; su documentación se sirve en [http://localhost:4001/api/docs](http://localhost:4001/api/docs). El documento OpenAPI en JSON está en `/api/docs/openapi.json`.
 
+#### Restablecer una contraseña desde Postman
+
+1. Inicia sesión con la cuenta que usarás como webmaster en `POST {{baseUrl}}/api/auth/signin`. Envía `correo` y `contraseña` en el cuerpo JSON.
+2. Configura `WEBMASTER_USER_ID` con el valor de `user.id` de esa respuesta en el backend y reinicia el servicio. Solo la cuenta activa con ese UUID queda autorizada.
+3. Haz una solicitud `PATCH {{baseUrl}}/api/auth/admin/password`. En **Authorization**, selecciona **Bearer Token** y pega el valor de `access_token` de la cabecera `Set-Cookie` del inicio de sesión.
+4. En **Body → raw → JSON**, envía el correo de la cuenta y una nueva contraseña de al menos 8 caracteres.
+
+```json
+{
+  "correo": "usuario@ejemplo.com",
+  "nuevaContraseña": "<contraseña nueva>"
+}
+```
+
+`{{baseUrl}}` es la URL del backend, por ejemplo `http://localhost:4001` en local. Usa HTTPS en producción. La API devuelve `200` al guardar el cambio. La cuenta puede iniciar sesión con la nueva contraseña de inmediato y las sesiones abiertas conservan su vigencia hasta que caduque su token.
+
 ### Interfaz
 
 En **otra terminal**, desde la raíz del repositorio:

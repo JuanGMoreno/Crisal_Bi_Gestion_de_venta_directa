@@ -2,6 +2,7 @@ import argon2 from 'argon2';
 import { UserRepository } from '../repositories/auth.repository.js';
 import { sequelize } from '../config/database.js';
 import { DistributorRepository } from '../repositories/distributor.repository.js';
+import { notFound } from '../utils/api-error.js';
 
 function createError(message, status = 400) {
   const error = new Error(message);
@@ -56,4 +57,13 @@ export async function validateUserCredentials({ email, password }) {
     id: user.id_usuario,
     email: user.correo
   };
+}
+
+export async function resetUserPassword({ email, password }) {
+  const passwordHash = await argon2.hash(password);
+  const updated = await UserRepository.updatePasswordByEmail(email, passwordHash);
+
+  if (!updated) {
+    throw notFound('Usuario no encontrado');
+  }
 }
